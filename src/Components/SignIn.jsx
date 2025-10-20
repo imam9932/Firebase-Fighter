@@ -1,10 +1,11 @@
-import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
-import React, { useState } from "react";
-import { FaEye } from "react-icons/fa";
+import { GithubAuthProvider, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
+import React, { useContext, useRef, useState } from "react";
+import { FaEye, FaGithub } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
 import { Link } from "react-router";
 import { auth } from "../Firebase/Firebase.config";
 import { toast } from "react-toastify";
+import { AuthContext } from "../Provider/AuthContext";
 // import MyContainer from "../components/MyContainer";
 // import { FaEye } from "react-icons/fa";
 // import { IoEyeOff } from "react-icons/io5";
@@ -18,18 +19,27 @@ import { toast } from "react-toastify";
 // import { toast } from "react-toastify";
 
 const googleProvider = new GoogleAuthProvider();
+const githubProvider=new GithubAuthProvider();
 
 const Signin = () => {
   const [user, setUser] = useState(null);
   const [show, setShow] = useState(false);
+  const {signInWithEmailAndPasswordFunc}=useContext(AuthContext);
+  // const [email,setEmail]=useState(null);
+  const emailRef=useRef(null);
 
   const handleSignin = (e) => {
     e.preventDefault();
     const email = e.target.email?.value;
     const password = e.target.password?.value;
     console.log({ email, password });
-   signInWithEmailAndPassword(auth,email,password)
+  //  signInWithEmailAndPassword(auth,email,password)
+  signInWithEmailAndPasswordFunc(email,password)
    .then(res=>{
+    if(!res.user?.emailVerified){
+      toast.error('Email is not verified')
+      return
+    }
     console.log(res)
     setUser(res.user);
     toast.success('log-in successful!!')
@@ -62,6 +72,30 @@ const Signin = () => {
     .catch(error=>{
       toast.error(error.message)
     });
+  }
+
+  const handleGithubSignin=()=>{
+    signInWithPopup(auth,githubProvider)
+     .then((res)=>{
+      toast.success("Sign-in with Goggle Successful")
+      setUser(res.user)
+    })
+    .catch(error=>{
+      toast.error(error.message)
+    });
+  };
+
+  const handleForgetPassword=()=>{
+    const email=emailRef.current.value;
+    sendPasswordResetEmail(auth,email)
+    .then(res=>{
+      toast.success('check email for password reset');
+    })
+    .catch(error=>{
+      toast.error(error.message)
+    })
+ 
+console.log();
   }
 
   return (
@@ -110,6 +144,8 @@ const Signin = () => {
                 <div>
                   <label className="block text-sm mb-1">Email</label>
                   <input
+                  // value={email} onChange={(e)=>setEmail(e.target.value)}
+                  ref={emailRef}
                     type="email"
                     name="email"
                     placeholder="example@email.com"
@@ -131,6 +167,8 @@ const Signin = () => {
                   >
                     {show ? <FaEye /> : <IoEyeOff />}
                   </span>
+                  {/* forget password */}
+                  <p className="mt-2 text-sm hover:underline cursor-pointer" onClick={handleForgetPassword} type='button'>Forget Password ?</p>
                 </div>
 
                 <button type="submit" className="my-btn bg-gradient-to-r from-[#632ee3] to-[#9f62f2] py-2 px-3 rounded-md w-full">
@@ -156,6 +194,17 @@ const Signin = () => {
                     className="w-5 h-5"
                   />
                   Continue with Google
+                </button>
+                {/* github Signin */}
+                <button
+                  type="button"
+                  onClick={handleGithubSignin}
+                  className="flex items-center justify-center gap-3 bg-white text-gray-800 px-5 py-2 rounded-lg w-full font-semibold hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  
+                   <FaGithub /> 
+
+                  Continue with Github
                 </button>
 
                 <p className="text-center text-sm text-white/80 mt-3">

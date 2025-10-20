@@ -1,10 +1,16 @@
 import { Link, NavLink } from "react-router";
 import logo from '../assets/firebase-logo.png'
+import { useContext } from "react";
+import { AuthContext } from "../Provider/AuthContext";
+
+
 // import MyContainer from "./MyContainer";
 // import MyLink from "./MyLink";
 // import MyLink from "./MyLink";
 
 const Navbar = () => {
+  const result=useContext(AuthContext)
+  console.log(result);
   return (
     <div className="bg-slate-100f py-2 border-b border-b-slate-300 ">
       {/* <MyContainer className="flex items-center justify-between"> */}

@@ -3,14 +3,16 @@ import { Link } from "react-router";
 import { FaEye } from "react-icons/fa";
 
 import { IoEyeOff } from "react-icons/io5";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../Firebase/Firebase.config";
+import { sendEmailVerification, updateProfile } from "firebase/auth";
+ 
 import { toast } from "react-toastify";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { AuthContext } from "../Provider/AuthContext";
 
  
 
 const Signup = () => {
+  const {createUserWithEmailAndPassWordFunc}=useContext(AuthContext);
   const [show,setShow]=useState(false);
    
 
@@ -18,7 +20,10 @@ const Signup = () => {
     e.preventDefault();
     const email=e.target.email.value;
     const password=e.target.password.value;
-    console.log('signup button clicked',{email,password});
+    const displayName=e.target.name.value;
+    const photoURL=e.target.image.value;
+    console.log('signup button clicked',{email,password, });
+    
     if(password.length<6){
       toast.error('password should be at least 6 characters')
       return;
@@ -30,10 +35,29 @@ if(!passwordRegex.test(password)){
 
 }
 
-    createUserWithEmailAndPassword(auth,email,password)
+    // createUserWithEmailAndPassword(auth,email,password)
+    createUserWithEmailAndPassWordFunc(email,password)
     .then(res=>{
       console.log(res);
       toast.success('Sign-Up successfully!!')
+      updateProfile(res.user,{
+        displayName,
+        photoURL,
+      })
+      .then(()=>{
+        sendEmailVerification(res.user)
+        .then(res=>{
+          console.log(res);
+          toast.success('signup successful . Check your email account');
+        })
+        .catch(error=>{
+          toast.error(error.message);
+        })
+        console.log(res.user)
+      })
+      .catch(error=>{
+        console.log(error.message)
+      })
     })
     .catch(error=>{
       console.log(error.code)
@@ -72,6 +96,26 @@ if(!passwordRegex.test(password)){
             </h2>
 
             <form onSubmit={handleSignup} className="space-y-4">
+              {/* name field */}
+                <div>
+                <label className="block text-sm font-medium mb-1">Name</label>
+                <input
+                  type="name"
+                  name="name"
+                  placeholder="your name"
+                  className="input input-bordered w-full bg-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
+                />
+              </div>
+              {/* Image URL */}
+                <div>
+                <label className="block text-sm font-medium mb-1">Image URL</label>
+                <input
+                  type="text"
+                  name="image"
+                  placeholder="Image url"
+                  className="input input-bordered w-full bg-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Email</label>
                 <input

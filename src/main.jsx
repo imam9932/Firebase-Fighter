@@ -11,6 +11,7 @@ import Profile from './Components/Profile.jsx';
 import Signup from './Components/SignUp.jsx';
 import SignIn from './Components/SignIn.jsx';
 import { ToastContainer } from 'react-toastify';
+import AuthProvider from './Provider/AuthProvider.jsx';
 
 const router = createBrowserRouter([
   {
@@ -44,7 +45,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <AuthProvider>
+
      <RouterProvider router={router}></RouterProvider>
      <ToastContainer></ToastContainer>
+    </AuthProvider>
   </StrictMode>,
 )
